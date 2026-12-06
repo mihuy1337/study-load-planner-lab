@@ -1,0 +1,20 @@
+name: Project CI
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Распределить задачи по дням
+        run: |
+          node planner.mjs week.json > plan.md
+          cat plan.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-plan
+          path: plan.md

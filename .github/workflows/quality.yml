@@ -1,0 +1,18 @@
+name: Quality CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Проверить правила распределения и ошибки ввода
+        run: node --test
+      - name: Сравнить результат CLI с эталоном
+        run: |
+          node planner.mjs week.json > actual.md
+          diff -u sample.expected.md actual.md
